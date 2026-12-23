@@ -162,9 +162,15 @@ To overcome these limitations, I designed an alternative prototype called Venus 
 
 The proposed architecture renders graphics inside a Kubernetes pod, reads back the framebuffer and streams the generated images to a browser.
 
-The prototype includes triangle rendering, a rotating cube and an interactive 3D maze. Actual hardware rendering validation is still pending.
+The prototype includes triangle rendering, a rotating cube and an interactive 3D maze. 
 
-## Key Learnings
+![](/casebook/images/Screenshot%202026-12-23%20at%202.55.16%20PM.png)
+
+Both the QWEN Model and Maze Game are running inside a pod.
+
+![](/casebook/images/Screenshot%202026-12-23%20at%202.58.45%20PM.png "Maze Game Running in a Pod")
+
+Key Learnings
 
 - Kubernetes can operate across heterogeneous AMD64 and ARM64 infrastructure.
 - Apple Silicon GPUs can be exposed to Linux containers using Virtio-GPU and Mesa Venus.
