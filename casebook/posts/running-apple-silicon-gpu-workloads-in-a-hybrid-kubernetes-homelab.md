@@ -33,6 +33,8 @@ The experiment focused on two objectives:
 
 The Kubernetes cluster combines AMD64 and ARM64 nodes running across different virtualization platforms.
 
+![Lab Topology](/casebook/images/01-homelab-topology.png)
+
 | Node | Platform | Architecture | Role |
 | --- | --- | --- | --- |
 | master-45 | VMware ESXi | AMD64 | Control plane |
@@ -81,6 +83,8 @@ This successfully extended the VMware-based Kubernetes cluster with an Apple Sil
 
 During deployment, several system containers experienced unexpected restarts. Investigation identified a cgroup driver mismatch between kubelet and containerd.
 
+![](/casebook/images/02-calico-vxlan-triage.png)
+
 The recommended configuration was to use the systemd cgroup driver consistently across both components.
 
 Another challenge was the failure of DNS resolution and cross-node pod communication.
@@ -105,6 +109,8 @@ kubectl patch installation default --type=merge \
 Cross-node pod connectivity and DNS resolution were successfully restored.
 
 ### 3. Running Qwen with Apple M4 Max GPU acceleration
+
+![](/casebook/images/03-gpu-workload-hosting.png)
 
 GPU availability was verified inside the Lima virtual machine.
 
