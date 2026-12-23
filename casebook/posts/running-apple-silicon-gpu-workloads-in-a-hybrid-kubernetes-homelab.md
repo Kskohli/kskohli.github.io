@@ -17,7 +17,7 @@ tags:
   - llama.cpp
   - AI Inference
 video: TpwHmjFCE6Q
-draft: true
+draft: false
 ---
 
 ## Objective
