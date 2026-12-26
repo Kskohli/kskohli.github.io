@@ -12,7 +12,7 @@ tags:
   - Longhorn
   - AI Agents
 video: ''
-draft: true
+draft: false
 ---
 
 I wanted to find out whether I could use a locally hosted LLM to interact with my VMware infrastructure instead of manually navigating the vSphere Client or writing a new script for every inventory question.
