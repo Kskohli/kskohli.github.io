@@ -31,7 +31,7 @@ My Kubernetes cluster, called \`master45-gpu\`, combines VMware-hosted Kubernete
 
 _Figure 1 — The target deployment architecture reached in the lab. Storage replica placement is a configured design; the successful portability test is described below._
 
-|  |
+![](/casebook/images/Screenshot%202026-12-26%20at%209.59.55%20PM.png)
 
 The Model Context Protocol (MCP) provides the interface between the AI application and the VMware tools. The model can propose a tool call; the application decides whether the call is permitted, executes it, and returns the tool result to the model. VMware credentials remain on the MCP side rather than being given to the model.
 
@@ -47,11 +47,7 @@ The direct pyVmomi test was an important foundation. I first fixed a certificate
 
 The multi-endpoint connection test then returned the following inventory:
 
-| Endpoint | VMware product | Hosts | VMs | Datastores | Networks |
-
-| esxi211 | ESXi 8.0.3 | 1 | 12 | 3 | 5 |
-
-| vcenter210 | vCenter Server 8.0.3 | 3 | 45 | 7 | 10 |
+![](/casebook/images/Screenshot%202026-12-26%20at%2010.10.28%20PM.png)
 
 ![](/casebook/images/02-vmware-connections.png)
 
@@ -79,15 +75,6 @@ My inference service was already hosted in the \`gpu-workloads\` namespace on th
 
 The Python application discovers MCP tools and passes permitted tool schemas to the local LLM. It maintains the selected VMware endpoint, executes tool calls and generates a natural-language response from the returned data.
 
-| and-line assistant and live MCP tool calling |
-
-| v0.2 | Improved endpoint selection and conversation context |
-
-| v0.3 | Request metrics, tool timings and JSONL audit logging |
-
-| v0.4 | SQLite-backed conversations, sessions and historical metrics |
-
-| v0.5 | FastAPI web application and containerized deployment |
 
 \### Observability before more features
 
