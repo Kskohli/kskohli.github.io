@@ -27,33 +27,11 @@ This article records the build and validation completed on 26 December 2026. One
 
 My Kubernetes cluster, called \`master45-gpu\`, combines VMware-hosted Kubernetes nodes and an Apple Silicon worker running inside Lima. I separated the inference service, the infrastructure tools and the AI application so that each component could be deployed and tested independently.
 
-![Architecture of NUCLAB AI with Qwen inference, VMware MCP and Longhorn storage\](assets/01-nuclab-architecture.png)
-
 ![](/casebook/images/01-nuclab-architecture.png)
 
 _Figure 1 — The target deployment architecture reached in the lab. Storage replica placement is a configured design; the successful portability test is described below._
 
-| Component | Implementation |
-
-| Control plane | master-45, AMD64 |
-
-| Application worker | worker-46, AMD64 |
-
-| Inference worker | lima-worker6-mac, ARM64 |
-
-| Kubernetes | v1.30.14, containerd 2.4.3, Calico |
-
-| LLM | Qwen 3.5 4B, Q4_K_M GGUF, llama.cpp |
-
-| Infrastructure tools | VMware Live MCP v2.0.0, pyVmomi |
-
-| AI application | Python, FastAPI, Uvicorn, NUCLAB AI v0.5 |
-
-| Persistent memory | SQLite |
-
-| Kubernetes storage | Longhorn v1.10.5 |
-
-| Trust and authentication | Internal CA, NGINX TLS proxy, bearer token, service accounts |
+|  |
 
 The Model Context Protocol (MCP) provides the interface between the AI application and the VMware tools. The model can propose a tool call; the application decides whether the call is permitted, executes it, and returns the tool result to the model. VMware credentials remain on the MCP side rather than being given to the model.
 
@@ -100,7 +78,6 @@ The MCP tool surface stayed read-only throughout this phase. That was an intenti
 My inference service was already hosted in the \`gpu-workloads\` namespace on the ARM64 Lima worker. The llama.cpp server was healthy and advertised the model \`qwen-3.5-4b\` through an OpenAI-compatible API. The GPU-related logs also contained an Asahi native-context warning; the model API worked, but I did not treat that as proof of the exact GPU offload path.
 
 The Python application discovers MCP tools and passes permitted tool schemas to the local LLM. It maintains the selected VMware endpoint, executes tool calls and generates a natural-language response from the returned data.
-
 
 | and-line assistant and live MCP tool calling |
 
