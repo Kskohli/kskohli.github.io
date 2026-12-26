@@ -29,11 +29,11 @@ My Kubernetes cluster, called \`master45-gpu\`, combines VMware-hosted Kubernete
 
 ![Architecture of NUCLAB AI with Qwen inference, VMware MCP and Longhorn storage\](assets/01-nuclab-architecture.png)
 
-\*Figure 1 — The target deployment architecture reached in the lab. Storage replica placement is a configured design; the successful portability test is described below.\*
+![](/casebook/images/01-nuclab-architecture.png)
+
+_Figure 1 — The target deployment architecture reached in the lab. Storage replica placement is a configured design; the successful portability test is described below._
 
 | Component | Implementation |
-
-|---|---|
 
 | Control plane | master-45, AMD64 |
 
@@ -71,13 +71,11 @@ The multi-endpoint connection test then returned the following inventory:
 
 | Endpoint | VMware product | Hosts | VMs | Datastores | Networks |
 
-|---|---|---:|---:|---:|---:|
-
 | esxi211 | ESXi 8.0.3 | 1 | 12 | 3 | 5 |
 
 | vcenter210 | vCenter Server 8.0.3 | 3 | 45 | 7 | 10 |
 
-![Successful VMware ESXi and vCenter connection tests\](assets/02-vmware-connections.png)
+![](/casebook/images/02-vmware-connections.png)
 
 \*Figure 2 — Successful direct API tests during integration development. These are inventory visibility counts, not necessarily powered-on VM counts; the host inventory may overlap with vCenter.\*
 
@@ -85,7 +83,7 @@ The multi-endpoint connection test then returned the following inventory:
 
 I moved beyond the original single-host example and developed a live MCP service capable of querying both the standalone ESXi host and vCenter. The service exposed ten read-only tools covering endpoints, health, hosts, VM inventory, datastores, networks, datacenters and clusters.
 
-![MCP tool discovery showing ten available tools\](assets/03-mcp-tool-discovery.png)
+![](/casebook/images/03-mcp-tool-discovery.png)
 
 \*Figure 3 — Tool discovery and a successful vCenter health check through MCP.\*
 
@@ -103,13 +101,8 @@ My inference service was already hosted in the \`gpu-workloads\` namespace on th
 
 The Python application discovers MCP tools and passes permitted tool schemas to the local LLM. It maintains the selected VMware endpoint, executes tool calls and generates a natural-language response from the returned data.
 
-I developed the application incrementally:
 
-| Version | Main focus |
-
-|---|---|
-
-| v0.1 | Command-line assistant and live MCP tool calling |
+| and-line assistant and live MCP tool calling |
 
 | v0.2 | Improved endpoint selection and conversation context |
 
@@ -123,7 +116,7 @@ I developed the application incrementally:
 
 One of the most useful improvements was adding execution metrics before expanding the toolset. The following is a real recorded v0.3 request: “List all ESXi hosts managed by vCenter.”
 
-![Execution metrics for a recorded vCenter request\](assets/04-agent-observability.png)
+![](/casebook/images/04-agent-observability.png)
 
 \*Figure 4 — Measurements from one request, not a general performance benchmark.\*
 
@@ -135,13 +128,13 @@ In this sample, the LLM consumed nearly 98% of elapsed time. That was useful evi
 
 The v0.4 SQLite layer introduced separate tables for sessions, messages and request metrics. I added tests for session creation, renaming, endpoint selection, persistence, isolation and recovery, as well as database integrity.
 
-![SQLite memory and session-management tests\](assets/05-persistent-memory-tests.png)
+![](/casebook/images/05-persistent-memory-tests.png)
 
 \*Figure 5 — Memory tests and session recovery tests passed during application development.\*
 
 The next step was to wrap the existing functionality in FastAPI and add a web interface instead of relying entirely on the terminal.
 
-![API health endpoint from the v0.5 application during development\](assets/09-web-health.png)
+![](/casebook/images/06-kubernetes-services.png)
 
 \*Figure 6 — The v0.5 API reported the Qwen model, two configured endpoints, ten tools, persistent memory and read-only operation during application validation.\*
 
@@ -157,7 +150,7 @@ The Docker build machine was ARM64, while the application worker was AMD64. My f
 
 The model continued running on the ARM64 worker. The AI Agent used the Kubernetes DNS name of the Qwen service and contacted the VMware MCP service over verified HTTPS.
 
-![VMware MCP and Qwen Kubernetes deployment and service records\](assets/06-kubernetes-services.png)
+![](/casebook/images/07-longhorn-nodes.png)
 
 \*Figure 7 — The two independent services were running inside the cluster before the Agent's final integration.\*
 
@@ -173,7 +166,7 @@ I expanded the existing VMware virtual disks from 25 GiB to 45 GiB, then extende
 
 The storage configuration used the two worker nodes, not the control plane, and a two-replica policy. The existing root filesystems were used for this small lab workload; dedicated disks would be preferable for a larger deployment. I pinned Helm 3.18.6 and Longhorn 1.10.5 because the cluster was still on Kubernetes 1.30.14. That version of Kubernetes is end-of-life, so this is a lab-specific choice, not a recommended production baseline.
 
-![Longhorn nodes, storage classes and permanent PVC\](assets/07-longhorn-nodes.png)
+![](/casebook/images/08-cross-architecture-persistence.png)
 
 \*Figure 8 — Both Longhorn storage workers were ready and schedulable. The permanent 5 GiB Agent PVC was bound with a Retain reclaim policy.\*
 
@@ -205,7 +198,7 @@ The storage validation was one of the most interesting parts of the deployment.
 
 I created a disposable 1 GiB Longhorn PVC, mounted it in a BusyBox pod on the AMD64 worker, wrote a text file and generated its SHA-256 checksum. I deleted the pod (not the PVC), then recreated a replacement pod on the ARM64 Lima worker using the same claim.
 
-![The same file and checksum verified in the replacement ARM64 pod\](assets/08-cross-architecture-persistence.png)
+![](/casebook/images/09-web-health.png)
 
 \*Figure 9 — The current pod reports aarch64, but the file records x86_64 as the original writer. The checksum still matches.\*
 
